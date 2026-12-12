@@ -1,95 +1,101 @@
-# Quizy (v2.0)
+# Quizzy
 
-**Quizy** is a desktop True/False trivia application built with Python and Tkinter. It demonstrates object-oriented programming (OOP), REST API integration, and event-driven GUI development by fetching live trivia questions from the [Open Trivia Database (OpenTDB) API](https://opentdb.com/) and presenting them in an interactive desktop interface.
+A desktop True/False trivia game built with Python and Tkinter. Quizzy fetches
+live questions from the [Open Trivia Database](https://opentdb.com/) and gives
+instant visual feedback after every answer.
 
----
+Started as a project in the "100 Days of Python" course (day 34) and extended
+afterwards.
 
-## Key Features
+<!-- Screenshot: add docs/screenshot.png, then replace this line with
+![Quizzy screenshot](docs/screenshot.png) -->
 
-- **Live API Integration**: Dynamically fetches 10 True/False trivia questions on startup using the `requests` library.
-- **Modular OOP Architecture**: Separates data fetching, data modeling, quiz state management, and UI rendering into dedicated Python modules.
-- **Event-Driven Desktop GUI**: Built with Tkinter, featuring a custom dark-teal theme (`#375362`), a central question canvas, live score tracking, and icon-based True/False controls.
-- **Real-Time Visual Feedback**: Highlights the question canvas green for correct answers and red for incorrect answers, automatically advancing to the next question after a 1-second delay (`window.after`).
-- **Clean Text Rendering**: Decodes HTML entities returned by the API using Python's built-in `html.unescape()` so special characters display properly.
+## Features
 
----
+- Fetches 10 True/False questions from the Open Trivia Database API on startup
+- Question canvas turns green for a correct answer and red for a wrong one
+- Live score display
+- Moves on to the next question automatically after one second
+- Final screen with your total score
+- Decodes HTML entities from the API (for example `&quot;`) so text displays correctly
 
-## Tech Stack & Concepts Demonstrated
+## Requirements
 
-- **Language**: Python 3
-- **GUI Framework**: `tkinter`
-- **HTTP Client**: `requests`
-- **Standard Library**: `html`
-- **Core Concepts**: Object-Oriented Programming (OOP), REST API consumption, JSON parsing, separation of concerns, and asynchronous GUI callbacks.
+- Python 3
+- Tkinter (included with most Python installations)
+- Internet access (the questions are loaded from the API when the app starts)
 
----
-
-## Project Architecture
-
-```text
-.
-├── data.py              # Handles API request configuration and fetches raw trivia data
-├── main.py              # Application entry point; builds Question objects and initializes the app
-├── question_model.py    # Defines the Question data model
-├── quiz_brain.py        # Encapsulates quiz state, progression, and answer validation
-├── ui.py                # Manages the Tkinter GUI, layout, and user interactions
-└── images/
-    ├── true.png         # Icon asset for the True button
-    └── false.png        # Icon asset for the False button
-```
-
-### Module Breakdown
-
-- **`data.py`**  
-  Configures `QUIZ_PARAMETERS` (`amount: 10`, `type: "boolean"`), sends a GET request to `https://opentdb.com/api.php`, validates the response status, and exposes the parsed results as `question_data`.
-- **`question_model.py`**  
-  Defines the `Question(q_text, q_answer)` class to represent each trivia item with `text` and `answer` attributes.
-- **`quiz_brain.py`**  
-  Defines the `QuizBrain(q_list)` class, which tracks `question_number`, `question_list`, and `score`, and provides:
-  - `still_has_questions()` – Checks whether unanswered questions remain.
-  - `next_question()` – Retrieves the current `Question` and advances the index.
-  - `check_answer(u_answer, correct_answer)` – Evaluates the user's response and updates the score.
-- **`ui.py`**  
-  Defines `QuizUserInterface(quizbrain)`, which constructs the Tkinter window, score label, question canvas, and True/False buttons. Handles user input via `true_button_pressed()`, `false_button_pressed()`, `show_next_question()`, and `show_result()`.
-- **`main.py`**  
-  Uses `creating_data(data)` to transform raw API dictionaries into a `question_bank` of `Question` objects, then wires together `QuizBrain` and `QuizUserInterface`.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.x
-- `requests` library
-- `tkinter` (bundled with standard Python installations)
-- Image assets located at `images/true.png` and `images/false.png`
-
-### Installation & Running Locally
+## Installation
 
 1. Clone the repository:
    ```bash
-   git clone <your-repository-url>
-   cd <your-repository-folder>
+   git clone https://github.com/axeOfAbrahamLincoln/quizzy.git
+   cd quizzy
    ```
-
-2. Install the required dependency:
+2. Create and activate a virtual environment (optional, but recommended):
    ```bash
-   pip install requests
+   python3 -m venv .venv
+   source .venv/bin/activate        # Windows: .venv\Scripts\activate
    ```
-
-3. Launch the application:
+3. Install the dependencies:
    ```bash
-   python main.py
+   pip install -r requirements.txt
    ```
 
----
+## Usage
 
-## Roadmap & Planned Improvements (v3.0)
+```bash
+python main.py
+```
 
-Version 2.0 focuses on delivering a working, modular desktop application. The upcoming **v3.0** release will focus on code quality, maintainability, and refactoring:
+Read the statement in the window and click the **True** or **False** button.
+After the last question, your final score is shown.
 
-- **Cleaner Naming Conventions**: Standardizing function, parameter, and variable names across all modules for better readability.
-- **Reduced Code Duplication**: Consolidating shared logic between the True and False button handlers.
-- **Improved Separation of Concerns**: Moving API calls into dedicated functions and handling HTML unescaping during data construction rather than inside the UI layer.
-- **Type Annotations & Edge-Case Fixes**: Adding Python type hints and refining end-of-quiz feedback timing.
+## Project structure
+
+```text
+.
+├── main.py              # Entry point: builds the questions and starts the app
+├── data.py              # Requests questions from the Open Trivia Database API
+├── question_model.py    # Question class (text and correct answer)
+├── quiz_brain.py        # Quiz state: current question, score, answer checking
+├── ui.py                # Tkinter window, buttons and visual feedback
+├── requirements.txt     # Python dependencies
+└── images/
+    ├── true.png         # Icon for the True button
+    └── false.png        # Icon for the False button
+```
+
+## How it works
+
+1. `data.py` sends a request to `https://opentdb.com/api.php` with the
+   parameters in `API_PARAMS` (10 questions, type `boolean`) and exposes the
+   parsed results as `question_data`.
+2. `main.py` turns each result into a `Question` object and passes the list to
+   `QuizBrain`.
+3. `QuizBrain` keeps track of the current question and the score:
+   - `still_has_questions()` checks whether questions remain
+   - `next_question()` returns the next `Question`
+   - `check_answer(u_answer, correct_answer)` compares the answers and updates the score
+4. `QuizUserInterface` in `ui.py` builds the window and reacts to the buttons.
+   It colors the canvas, updates the score, and shows the next question or the
+   final result.
+
+## Roadmap
+
+Planned improvements for the next version, mainly around code quality:
+
+- Clearer and more consistent naming across the modules
+- Less duplicated code between the True and False button handlers
+- Move the API request into a function and decode HTML entities when the
+  questions are created, instead of inside the UI
+- Type hints
+- Smoother end-of-quiz behavior
+- Ideas: a restart button, categories and difficulty selection, unit tests for
+  `QuizBrain`
+
+## Credits
+
+- Question data from the [Open Trivia Database](https://opentdb.com/),
+  licensed under CC BY-SA 4.0
+- Button icons: <!-- add the source here, or replace the icons with your own -->
